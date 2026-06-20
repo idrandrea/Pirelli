@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>Pirelli Rientri Gara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+
+<style>
+  :root {
+    --bg:           #000000;
+    --surface:      #111111;
+    --surface2:     #1A1A1A;
+    --accent:       #FFCC00;
+    --accent-dim:   #FFCC0022;
+    --accent-hover: #FFD740;
+    --accent-dark:  #CC9900;
+    --danger:       #FF3B3B;
+    --danger-dim:   #FF3B3B22;
+    --text:         #FFFFFF;
+    --text-muted:   #666666;
+    --text-dim:     #999999;
+    --border:       #2A2A2A;
+    --mono:         'JetBrains Mono', monospace;
+    --sans:         'Inter', sans-serif;
+    --radius:       12px;
+    --radius-sm:    8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100dvh;
+    overscroll-behavior: none;
+    user-select: none;
+  }
+
+  #app { display: flex; flex-direction: column; min-height: 100dvh; }
+
+  .screen { display: none; flex-direction: column; flex: 1; }
+  .screen.active { display: flex; }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header-brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    flex: 1;
+  }
+  .header-brand-top {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .header-brand-bottom {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+  .header-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .btn-icon {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    font-size: 20px;
+    line-height: 1;
+    transition: color 0.15s, background 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-icon:active { background: var(--surface2); color: var(--text); }
+
+  /* ─── PIRELLI STRIPE ─── */
+  .pirelli-stripe {
+    height: 3px;
+    background: var(--accent);
+    width: 100%;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 24px;
+    border-radius: var(--radius);
+    border: none;
+    font-family: var(--sans);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+    text-align: center;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000000;
+  }
+  .btn-primary:active { background: var(--accent-hover); transform: scale(0.98); }
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:active { background: var(--border); }
+  .btn-danger {
+    background: var(--danger-dim);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+  .btn-full { width: 100%; }
+  .btn-lg { padding: 20px 28px; font-size: 18px; border-radius: 14px; }
+  .btn-sm { padding: 10px 16px; font-size: 14px; font-weight: 600; }
+
+  /* ─── HOME ─── */
+  .home-hero {
+    padding: 36px 20px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  /* Pirelli P logo approximation */
+  .pirelli-p {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px; height: 64px;
+    background: var(--accent);
+    border-radius: 50%;
+    font-family: var(--sans);
+    font-size: 36px;
+    font-weight: 900;
+    color: #000;
+    margin-bottom: 16px;
+    letter-spacing: -2px;
+  }
+  .home-hero h1 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .home-hero h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .home-hero p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .home-actions {
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 20px;
+    margin: 16px 0 8px;
+  }
+
+  .lists-container {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 40px;
+  }
+
+  .list-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.12s;
+  }
+  .list-card:active { border-color: var(--accent); background: var(--surface2); }
+  .list-card-icon {
+    width: 44px; height: 44px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+    color: var(--accent);
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .list-card-info { flex: 1; min-width: 0; }
+  .list-card-name {
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .list-card-meta {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-top: 3px;
+    font-family: var(--mono);
+  }
+  .list-card-arrow { color: var(--accent); font-size: 20px; font-weight: 700; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius);
+    margin: 0 4px;
+  }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 24px 44px;
+    width: 100%;
+    max-width: 500px;
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+
+  /* ─── INPUTS ─── */
+  .field-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  input:focus { border-color: var(--accent); }
+  input[type="number"] {
+    font-family: var(--mono);
+    font-size: 36px;
+    text-align: center;
+    padding: 20px;
+    font-weight: 700;
+  }
+  input::placeholder { color: var(--text-muted); }
+
+  /* ─── LIST DETAIL ─── */
+  #screen-list { padding-bottom: 100px; }
+  .list-detail-header {
+    padding: 16px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .list-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .items-list {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .item-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .item-index {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    width: 28px;
+    flex-shrink: 0;
+  }
+  .item-info { flex: 1; min-width: 0; }
+  .item-barcode {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-weight {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .item-unit {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: 2px;
+  }
+  .item-delete {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .item-delete:active { color: var(--danger); background: var(--danger-dim); }
+
+  .fab-container {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    padding: 0 16px;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  /* ─── SCANNER ─── */
+  #screen-scan { background: #000; }
+  #video-container {
+    position: relative;
+    flex: 1;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #camera-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .scan-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .scan-frame {
+    width: 270px;
+    height: 160px;
+    position: relative;
+  }
+  .scan-frame::before, .scan-frame::after,
+  .scan-frame-bl, .scan-frame-tr {
+    content: '';
+    position: absolute;
+    width: 40px; height: 40px;
+    border-color: var(--accent);
+    border-style: solid;
+  }
+  .scan-frame::before { top: 0; left: 0; border-width: 3px 0 0 3px; }
+  .scan-frame::after  { bottom: 0; right: 0; border-width: 0 3px 3px 0; }
+  .scan-frame-bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; }
+  .scan-frame-tr { top: 0; right: 0; border-width: 3px 3px 0 0; }
+
+  .scan-line {
+    position: absolute;
+    left: 6px; right: 6px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scan-sweep 2s ease-in-out infinite;
+    top: 50%;
+    box-shadow: 0 0 10px var(--accent);
+  }
+  @keyframes scan-sweep {
+    0%   { top: 8%; }
+    50%  { top: 88%; }
+    100% { top: 8%; }
+  }
+
+  .scan-hint {
+    color: rgba(255,255,255,0.65);
+    font-size: 13px;
+    margin-top: 22px;
+    text-align: center;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  .scan-status-bar {
+    background: #000;
+    border-top: 1px solid var(--border);
+    padding: 18px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .scan-detected { display: none; flex-direction: column; gap: 10px; }
+  .scan-detected.show { display: flex; }
+
+  .barcode-display {
+    background: var(--surface);
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .barcode-display-icon { font-size: 20px; }
+  .barcode-label {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .barcode-value {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .scan-success-flash {
+    position: absolute; inset: 0;
+    background: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.08s;
+  }
+  .scan-success-flash.flash { opacity: 0.3; }
+
+  /* ─── WEIGHT SCREEN ─── */
+  #screen-weight { gap: 0; }
+  .weight-section {
+    padding: 16px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+  .weight-barcode-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+  }
+  .weight-input-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .weight-label-big {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .weight-display {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .weight-display input[type="number"] {
+    width: 190px;
+    font-size: 42px;
+    border-color: var(--accent);
+  }
+  .weight-unit {
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+  .numpad-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    padding: 18px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .numpad-btn:active { background: #2A2A2A; }
+  .numpad-btn.del { color: #FF9900; }
+  .numpad-btn.decimal { color: var(--text-dim); }
+  .numpad-btn.confirm {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    grid-column: span 3;
+    padding: 20px;
+    font-family: var(--sans);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-radius: var(--radius);
+  }
+  .numpad-btn.confirm:active { background: var(--accent-hover); }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 12px 22px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (min-width: 500px) {
+    #app { max-width: 500px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ HOME ═══ -->
+  <div id="screen-home" class="screen active">
+    <div class="header">
+      <div class="header-brand">
+        <div class="header-brand-top">Pirelli</div>
+        <div class="header-brand-bottom">Rientri Gara</div>
+      </div>
+    </div>
+    <div class="pirelli-stripe"></div>
+
+    <div class="home-hero">
+      <div class="pirelli-p">P</div>
+      <h1>Pirelli Motorsport</h1>
+      <h2>Rientri Gara</h2>
+      <p>Gestione rientri pneumatici · Scansione barcode · Export CSV</p>
+    </div>
+
+    <div class="home-actions">
+      <button class="btn btn-primary btn-full btn-lg" onclick="openNewListModal()">
+        + Nuova lista
+      </button>
+    </div>
+
+    <div class="section-label" style="margin-top:24px;">Liste salvate</div>
+    <div class="lists-container" id="lists-container"></div>
+  </div>
+
+  <!-- ═══ LIST DETAIL ═══ -->
+  <div id="screen-list" class="screen">
+    <div class="header">
+      <button class="btn-icon" onclick="goHome()">←</button>
+      <div class="header-title" id="list-header-name">Lista</div>
+      <button class="btn-icon" onclick="exportCSV()" title="Esporta CSV" style="color: var(--accent); font-size:22px;">⬇</button>
+      <button class="btn-icon" onclick="confirmDeleteList()" title="Elimina lista" style="color: var(--danger);">🗑</button>
+    </div>
+    <div class="pirelli-stripe"></div>
+
+    <div class="list-detail-header">
+      <div class="list-stats">
+        <div class="stat-box">
+          <div class="stat-value" id="stat-count">0</div>
+          <div class="stat-label">Elementi</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-avg">—</div>
+          <div class="stat-label">Media pesi (kg)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="items-list" id="items-list"></div>
+
+    <div class="fab-container">
+      <button class="btn btn-primary btn-full btn-lg" onclick="startScan()"
+        style="box-shadow: 0 4px 28px #FFCC0040;">
+        📷 &nbsp;Aggiungi elemento
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ SCANNER ═══ -->
+  <div id="screen-scan" class="screen">
+    <div class="header" style="background:#000; border-bottom-color:#1A1A1A;">
+      <button class="btn-icon" onclick="stopScan()" style="color:#fff; font-size:22px;">✕</button>
+      <div class="header-title" style="color:#fff;">Scansiona barcode</div>
+    </div>
+    <div id="video-container">
+      <video id="camera-video" autoplay playsinline muted></video>
+      <div class="scan-success-flash" id="scan-flash"></div>
+      <div class="scan-overlay">
+        <div class="scan-frame">
+          <div class="scan-frame-bl"></div>
+          <div class="scan-frame-tr"></div>
+          <div class="scan-line"></div>
+        </div>
+        <div class="scan-hint">Inquadra il barcode nella cornice</div>
+      </div>
+    </div>
+    <div class="scan-status-bar">
+      <div id="scan-waiting" style="color:var(--text-muted); font-size:14px; text-align:center; padding:6px 0; font-weight:500;">
+        In attesa di scansione...
+      </div>
+      <div class="scan-detected" id="scan-detected">
+        <div class="barcode-display">
+          <div class="barcode-display-icon">▐</div>
+          <div>
+            <div class="barcode-label">Codice rilevato</div>
+            <div class="barcode-value" id="detected-barcode-text">—</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="acceptBarcode()">
+          Conferma →
+        </button>
+        <button class="btn btn-ghost btn-full btn-sm" onclick="resetScan()">
+          🔄 &nbsp;Rileggi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ WEIGHT INPUT ═══ -->
+  <div id="screen-weight" class="screen">
+    <div class="header">
+      <button class="btn-icon" onclick="backToScan()">←</button>
+      <div class="header-title">Inserisci peso</div>
+    </div>
+    <div class="pirelli-stripe"></div>
+    <div class="weight-section">
+      <div class="weight-barcode-card">
+        <div class="barcode-label" style="margin-bottom:4px;">Barcode scansionato</div>
+        <div style="font-family:var(--mono); font-size:14px; color:var(--accent); font-weight:600;" id="weight-barcode-display">—</div>
+      </div>
+
+      <div class="weight-input-block">
+        <div class="weight-label-big">Peso pneumatico</div>
+        <div class="weight-display">
+          <input type="number" id="weight-input" inputmode="decimal" placeholder="0.000" step="0.001" min="0" readonly>
+          <span class="weight-unit">kg</span>
+        </div>
+        <div class="numpad">
+          <button class="numpad-btn" onclick="numpad('7')">7</button>
+          <button class="numpad-btn" onclick="numpad('8')">8</button>
+          <button class="numpad-btn" onclick="numpad('9')">9</button>
+          <button class="numpad-btn" onclick="numpad('4')">4</button>
+          <button class="numpad-btn" onclick="numpad('5')">5</button>
+          <button class="numpad-btn" onclick="numpad('6')">6</button>
+          <button class="numpad-btn" onclick="numpad('1')">1</button>
+          <button class="numpad-btn" onclick="numpad('2')">2</button>
+          <button class="numpad-btn" onclick="numpad('3')">3</button>
+          <button class="numpad-btn decimal" onclick="numpad('.')">.</button>
+          <button class="numpad-btn" onclick="numpad('0')">0</button>
+          <button class="numpad-btn del" onclick="numpadDel()">⌫</button>
+          <button class="numpad-btn confirm" onclick="confirmWeight()">✓ &nbsp;Salva elemento</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ MODAL: nuova lista ═══ -->
+<div class="modal-overlay" id="modal-new-list">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuova lista</div>
+    <label class="field-label">Nome della lista</label>
+    <input type="text" id="new-list-name" placeholder="es. GP Monaco 2025 – Gara 1"
+      onkeydown="if(event.key==='Enter') createList()">
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-full" onclick="createList()">Crea lista</button>
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-new-list')">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: elimina lista ═══ -->
+<div class="modal-overlay" id="modal-delete-list">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Elimina lista</div>
+    <p style="color:var(--text-dim); font-size:14px; line-height:1.5;">
+      Tutti gli elementi della lista verranno eliminati definitivamente. L'operazione è irreversibile.
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-full" onclick="deleteCurrentList()">Elimina definitivamente</button>
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-delete-list')">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✓</span>
+  <span id="toast-msg">Salvato</span>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────
+let lists       = JSON.parse(localStorage.getItem('pirelli_rientri') || '[]');
+let currentListId = null;
+let currentBarcode = null;
+let weightValue  = '';
+let cameraStream = null;
+let scanInterval = null;
+let lastDetected = null;
+let scanLocked   = false;
+
+// ─── PERSISTENCE ────────────────────────────────
+function save() { localStorage.setItem('pirelli_rientri', JSON.stringify(lists)); }
+function getList(id) { return lists.find(l => l.id === id); }
+
+// ─── SCREENS ────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ─── HOME ────────────────────────────────────────
+function renderHome() {
+  const c = document.getElementById('lists-container');
+  if (!lists.length) {
+    c.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🏁</div>
+      <div>Nessuna lista ancora.<br>Crea la prima lista per iniziare.</div>
+    </div>`;
+    return;
+  }
+  c.innerHTML = lists.slice().reverse().map(l => {
+    const n = l.items.length;
+    const avg = n ? (l.items.reduce((s,i) => s + i.weight, 0) / n) : 0;
+    const date = new Date(l.createdAt).toLocaleDateString('it-IT');
+    const initial = l.name.charAt(0).toUpperCase();
+    return `<div class="list-card" onclick="openList('${l.id}')">
+      <div class="list-card-icon">${initial}</div>
+      <div class="list-card-info">
+        <div class="list-card-name">${escHtml(l.name)}</div>
+        <div class="list-card-meta">${n} elem · media ${n ? avg.toFixed(3) : '—'} kg · ${date}</div>
+      </div>
+      <div class="list-card-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+function goHome() {
+  stopScan();
+  showScreen('home');
+  renderHome();
+}
+
+// ─── NEW LIST ────────────────────────────────────
+function openNewListModal() {
+  document.getElementById('new-list-name').value = '';
+  openModal('modal-new-list');
+  setTimeout(() => document.getElementById('new-list-name').focus(), 300);
+}
+
+function createList() {
+  const name = document.getElementById('new-list-name').value.trim();
+  if (!name) { showToast('⚠️', 'Inserisci un nome'); return; }
+  const list = { id: 'l_' + Date.now(), name, createdAt: new Date().toISOString(), items: [] };
+  lists.push(list);
+  save();
+  closeModal('modal-new-list');
+  openList(list.id);
+}
+
+// ─── LIST DETAIL ─────────────────────────────────
+function openList(id) {
+  currentListId = id;
+  renderListDetail();
+  showScreen('list');
+}
+
+function renderListDetail() {
+  const list = getList(currentListId);
+  if (!list) return;
+  document.getElementById('list-header-name').textContent = list.name;
+  const n = list.items.length;
+  const avg = n ? list.items.reduce((s, i) => s + i.weight, 0) / n : null;
+  document.getElementById('stat-count').textContent = n;
+  document.getElementById('stat-avg').textContent = avg !== null ? avg.toFixed(3) : '—';
+
+  const c = document.getElementById('items-list');
+  if (!n) {
+    c.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📷</div>
+      <div>Nessun elemento.<br>Premi "Aggiungi elemento" per iniziare.</div>
+    </div>`;
+    return;
+  }
+  c.innerHTML = list.items.map((item, i) => `
+    <div class="item-row">
+      <div class="item-index">#${i+1}</div>
+      <div class="item-info">
+        <div class="item-barcode">${escHtml(item.barcode)}</div>
+      </div>
+      <div style="white-space:nowrap;">
+        <span class="item-weight">${item.weight.toFixed(3)}</span>
+        <span class="item-unit">kg</span>
+      </div>
+      <button class="item-delete" onclick="deleteItem(${i})">✕</button>
+    </div>`).join('');
+}
+
+function deleteItem(i) {
+  const list = getList(currentListId);
+  if (!list) return;
+  list.items.splice(i, 1);
+  save(); renderListDetail();
+  showToast('🗑', 'Elemento eliminato');
+}
+
+function confirmDeleteList() { openModal('modal-delete-list'); }
+
+function deleteCurrentList() {
+  lists = lists.filter(l => l.id !== currentListId);
+  save();
+  closeModal('modal-delete-list');
+  goHome();
+  showToast('✓', 'Lista eliminata');
+}
+
+// ─── SCANNER ─────────────────────────────────────
+async function startScan() {
+  resetScan();
+  showScreen('scan');
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    const video = document.getElementById('camera-video');
+    video.srcObject = cameraStream;
+    video.play();
+    video.addEventListener('loadedmetadata', () => startQRDetection(video), { once: true });
+  } catch (e) {
+    showToast('⚠️', 'Fotocamera non disponibile');
+    showScreen('list');
+  }
+}
+
+function startQRDetection(video) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  scanInterval = setInterval(() => {
+    if (scanLocked || video.readyState < 2) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+    if (code && code.data && code.data !== lastDetected) {
+      lastDetected = code.data;
+      onBarcodeDetected(code.data);
+    }
+  }, 200);
+}
+
+function onBarcodeDetected(value) {
+  scanLocked = true;
+  const flash = document.getElementById('scan-flash');
+  flash.classList.add('flash');
+  setTimeout(() => flash.classList.remove('flash'), 150);
+  if (navigator.vibrate) navigator.vibrate(60);
+  document.getElementById('detected-barcode-text').textContent = value;
+  document.getElementById('scan-waiting').style.display = 'none';
+  document.getElementById('scan-detected').classList.add('show');
+  currentBarcode = value;
+}
+
+function resetScan() {
+  scanLocked = false; lastDetected = null; currentBarcode = null;
+  document.getElementById('scan-waiting').style.display = 'block';
+  document.getElementById('scan-detected').classList.remove('show');
+  document.getElementById('detected-barcode-text').textContent = '—';
+}
+
+function stopScan() {
+  clearInterval(scanInterval); scanInterval = null;
+  if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+  document.getElementById('camera-video').srcObject = null;
+  showScreen('list');
+}
+
+function acceptBarcode() {
+  if (!currentBarcode) return;
+  // keep camera stream but stop the interval while on weight screen
+  clearInterval(scanInterval); scanInterval = null;
+  document.getElementById('weight-barcode-display').textContent = currentBarcode;
+  weightValue = '';
+  document.getElementById('weight-input').value = '';
+  showScreen('weight');
+}
+
+function backToScan() { startScan(); }
+
+// ─── NUMPAD ──────────────────────────────────────
+function numpad(c) {
+  if (c === '.') {
+    if (weightValue.includes('.')) return;
+    if (!weightValue) weightValue = '0';
+  }
+  const dot = weightValue.indexOf('.');
+  if (dot !== -1 && weightValue.length - dot > 3) return;
+  if (weightValue === '0' && c !== '.') weightValue = c;
+  else weightValue += c;
+  document.getElementById('weight-input').value = weightValue;
+}
+
+function numpadDel() {
+  weightValue = weightValue.slice(0, -1);
+  document.getElementById('weight-input').value = weightValue;
+}
+
+function confirmWeight() {
+  const w = parseFloat(weightValue);
+  if (!weightValue || isNaN(w) || w <= 0) { showToast('⚠️', 'Inserisci un peso valido'); return; }
+  const list = getList(currentListId);
+  if (!list) return;
+  list.items.push({ barcode: currentBarcode, weight: w, addedAt: new Date().toISOString() });
+  save();
+  showToast('✓', `Elemento #${list.items.length} salvato`);
+  currentBarcode = null; weightValue = '';
+  renderListDetail();
+  startScan();
+}
+
+// ─── CSV EXPORT ──────────────────────────────────
+function exportCSV() {
+  const list = getList(currentListId);
+  if (!list || !list.items.length) { showToast('⚠️', 'Lista vuota'); return; }
+  const n = list.items.length;
+  const avg = list.items.reduce((s,i) => s + i.weight, 0) / n;
+  const rows = [
+    ['#', 'Barcode', 'Peso (kg)', 'Data aggiunta'],
+    ...list.items.map((item, i) => [
+      i + 1,
+      item.barcode,
+      item.weight.toFixed(3).replace('.', ','),
+      new Date(item.addedAt).toLocaleString('it-IT')
+    ]),
+    ['', 'MEDIA', avg.toFixed(3).replace('.', ','), ''],
+    ['', 'ELEMENTI', n, '']
+  ];
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Pirelli_Rientri_${list.name.replace(/[^a-z0-9]/gi,'_')}_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥', 'CSV esportato');
+}
+
+// ─── MODALS ──────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o =>
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); })
+);
+
+// ─── TOAST ───────────────────────────────────────
+let toastTimer = null;
+function showToast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── INIT ────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>
